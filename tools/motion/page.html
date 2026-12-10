@@ -1,0 +1,104 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:#f2efe9;overflow:hidden;position:relative;font-family:'Inter','DM Sans',sans-serif;color:#111}
+.grid{position:absolute;inset:0;background-image:radial-gradient(#d9d4c9 2px,transparent 2px);background-size:54px 54px;opacity:.7}
+.sc{position:absolute;inset:0;opacity:0}
+.tag{position:absolute;left:80px;top:110px;font:600 32px 'DejaVu Sans Mono',monospace;color:#8b8678;letter-spacing:1px}
+.badge{position:absolute;right:80px;top:90px;width:96px;height:96px;border-radius:22px;background:#111;color:#fff;font:900 58px Inter;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 #e0452f}
+.h{position:absolute;left:80px;right:80px;top:250px;font:900 138px/1.0 'Inter Display','Inter',sans-serif;letter-spacing:-5px}
+.h i{font:italic 400 148px/1 'DejaVu Serif',serif;color:#e0452f;letter-spacing:-6px}
+.w{display:inline-block;margin-right:26px}
+.abs{position:absolute}
+.foot{position:absolute;left:80px;bottom:70px;font:700 34px Inter;color:#111}
+.prog{position:absolute;left:80px;right:80px;bottom:150px;height:8px;background:#ddd8cc;border-radius:4px}
+.prog b{display:block;height:100%;background:#e0452f;border-radius:4px;width:0}
+</style></head><body>
+<div class="grid"></div>
+<div id="stage"></div>
+<div class="prog"><b id="pb"></b></div>
+<div class="foot">@oddlyfull <span style="color:#8b8678;font-weight:500">· made with AI</span></div>
+<script>
+const W=1080,H=1920,TOTAL=27;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const oc=x=>1-Math.pow(1-clamp(x),3);
+const ob=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const scenes=[
+ {t0:0,t1:3.6,tag:'// the hook',n:'',h:[['Airplane food',0],['tastes',0.15],['bland.',0.3,1]]},
+ {t0:3.6,t1:8.6,tag:'// 01 · altitude',n:'1',h:[['Your tongue',0],['loses',0.12],['30%',0.24,1],['of taste.',0.36]]},
+ {t0:8.6,t1:13.6,tag:'// 02 · dry air',n:'2',h:[['Dry air',0],['kills your',0.12],['sense of',0.24],['smell.',0.36,1]]},
+ {t0:13.6,t1:18.6,tag:'// 03 · noise',n:'3',h:[['Engine noise',0],['mutes',0.14],['sweet',0.26,1],['+',0.34],['salty.',0.4,1]]},
+ {t0:18.6,t1:23.4,tag:'// the fix',n:'4',h:[['Umami',0],['survives.',0.14,1],['Hence',0.3],['tomato',0.4],['juice.',0.5]]},
+ {t0:23.4,t1:27,tag:'// part 2',n:'',h:[['Follow',0],['for',0.12],['part',0.2],['2.',0.3,1]]}
+];
+const stage=document.getElementById('stage');
+const els=[];
+scenes.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='sc';
+  let hh='';s.h.forEach((w,k)=>{hh+=`<span class="w" data-d="${w[1]}">${w[2]?'<i>'+w[0]+'</i>':w[0]}</span>`});
+  d.innerHTML=`<div class="tag">${s.tag}</div>${s.n?`<div class="badge">${s.n}</div>`:''}<div class="h">${hh}</div><div class="vis abs" style="left:0;top:0;width:${W}px;height:${H}px"></div>`;
+  stage.appendChild(d);els.push(d);
+});
+// ---- visuals ----
+function tray(v){v.innerHTML=`<div class="abs" style="left:140px;top:960px;width:800px;height:520px;background:#c9c5bb;border-radius:50px;box-shadow:0 20px 0 #a8a498"></div>
+<div class="abs" style="left:180px;top:1000px;width:440px;height:300px;background:#e7e3d9;border-radius:36px"></div>
+<div class="abs" style="left:640px;top:1000px;width:260px;height:140px;background:#e7e3d9;border-radius:30px"></div>
+<div class="abs" style="left:640px;top:1160px;width:260px;height:140px;background:#e7e3d9;border-radius:30px"></div>
+<div class="abs" style="left:230px;top:1050px;width:150px;height:150px;border-radius:50%;background:#cfa85a"></div>
+<div class="abs" style="left:400px;top:1090px;width:170px;height:100px;border-radius:50px;background:#8aa86a"></div>
+<div class="abs" style="left:700px;top:1040px;width:90px;height:60px;border-radius:30px;background:#d36b4f"></div>
+<div class="abs" style="left:760px;top:1190px;width:90px;height:60px;border-radius:16px;background:#b9d0e8"></div>
+<div class="abs" style="left:180px;top:1330px;width:700px;height:30px;border-radius:15px;background:#b4b0a5"></div>
+<div id="stamp" class="abs" style="left:50%;top:1560px;font:900 54px Inter;color:#e0452f;border:8px solid #e0452f;padding:14px 28px;border-radius:14px;letter-spacing:2px;white-space:nowrap">NOT THE COOKS' FAULT</div>`}
+function meters(v){v.innerHTML=`<div class="abs" style="left:80px;top:1000px;font:900 300px/1 Inter;letter-spacing:-12px;color:#e0452f" id="big1">-0%</div>
+<div class="abs" style="left:80px;top:1330px;font:700 36px 'DejaVu Sans Mono';color:#8b8678">AT 30,000 FT · TASTE PERCEPTION</div>
+${['SWEET','SALTY'].map((n,i)=>`<div class="abs" style="left:80px;top:${1410+i*130}px;width:920px;height:100px"><div class="abs" style="left:0;top:0;width:920px;height:100px;border-radius:24px;background:#e3dfd3"></div><div class="abs bar" style="left:0;top:0;width:920px;height:100px;border-radius:24px;background:#111"></div><div class="abs" style="left:32px;top:26px;font:800 44px Inter;color:#fff;mix-blend-mode:difference">${n}</div></div>`).join('')}`}
+function gauge(v){v.innerHTML=`<svg class="abs" style="left:90px;top:900px" width="900" height="560" viewBox="0 0 900 560">
+<path d="M80 460 A370 370 0 0 1 820 460" fill="none" stroke="#e3dfd3" stroke-width="64" stroke-linecap="round"/>
+<path id="garc" d="M80 460 A370 370 0 0 1 820 460" fill="none" stroke="#e0452f" stroke-width="64" stroke-linecap="round" stroke-dasharray="1163" stroke-dashoffset="0"/>
+<g id="needle"><line x1="450" y1="460" x2="450" y2="130" stroke="#111" stroke-width="16" stroke-linecap="round"/><circle cx="450" cy="460" r="34" fill="#111"/></g>
+<text x="60" y="530" font-family="DejaVu Sans Mono" font-size="34" fill="#8b8678">0%</text><text x="770" y="530" font-family="DejaVu Sans Mono" font-size="34" fill="#8b8678">100%</text></svg>
+<div class="abs" style="left:0;width:1080px;top:1500px;text-align:center;font:900 150px/1 Inter;letter-spacing:-6px" id="big2">12%</div>
+<div class="abs" style="left:0;width:1080px;top:1670px;text-align:center;font:700 36px 'DejaVu Sans Mono';color:#8b8678">CABIN HUMIDITY · DESERT-DRY</div>`}
+function noise(v){let b='';for(let i=0;i<19;i++)b+=`<div class="abs nb" data-i="${i}" style="left:${90+i*48}px;width:30px;border-radius:15px;background:${i>13?'#2f9e6b':'#111'}"></div>`;
+v.innerHTML=b+`<div class="abs" style="left:80px;top:1280px;font:900 220px/1 Inter;letter-spacing:-8px" id="big3">85</div><div class="abs" style="left:420px;top:1380px;font:800 70px Inter;color:#8b8678">dB</div>
+<div class="abs" style="left:80px;top:1560px;font:700 34px 'DejaVu Sans Mono';color:#8b8678">SWEET ↓ · SALTY ↓ · <span style="color:#2f9e6b">UMAMI ↑</span></div>`}
+function juice(v){v.innerHTML=`<div class="abs" style="left:300px;top:960px;width:480px;height:580px;border-radius:30px 30px 80px 80px;background:rgba(255,255,255,.55);border:10px solid #111;overflow:hidden">
+<div class="abs" id="jl" style="left:0;bottom:0;width:100%;height:0;background:#d6402b"></div></div>
+<div class="abs" style="left:640px;top:800px;width:26px;height:540px;background:#111;transform:rotate(14deg);border-radius:13px"></div>
+<div class="abs" id="jtag" style="left:80px;top:1600px;font:900 54px Inter;background:#111;color:#fff;padding:14px 30px;border-radius:18px">TOMATO JUICE = UMAMI BOMB</div>`}
+function cta(v){v.innerHTML=`<div class="abs" id="card" style="left:80px;top:900px;width:920px;background:#fff;border-radius:44px;padding:56px;box-shadow:0 24px 60px rgba(0,0,0,.14);border-left:18px solid #e0452f">
+<div style="font:800 64px/1.15 Inter">Comment <span style="color:#e0452f">“FOOD”</span></div><div style="font:500 46px/1.3 Inter;margin-top:14px;color:#444">and I'll post 5 more facts about what messes with your taste.</div></div>
+<div class="abs" id="pill" style="left:80px;top:1420px;font:900 60px Inter;background:#e0452f;color:#fff;padding:26px 52px;border-radius:60px">FOLLOW @oddlyfull</div>`}
+[tray,meters,gauge,noise,juice,cta].forEach((f,i)=>f(els[i].querySelector('.vis')));
+const $=id=>document.getElementById(id);
+function render(t){
+  $('pb').style.width=(clamp(t/TOTAL)*100)+'%';
+  scenes.forEach((s,i)=>{
+    const e=els[i],lt=t-s.t0,dur=s.t1-s.t0;
+    if(t<s.t0||t>=s.t1){e.style.display='none';return}
+    e.style.display='block';
+    const fin=oc(lt/0.35),fout=1-clamp((lt-(dur-0.3))/0.3);
+    e.style.opacity=Math.min(fin,fout);
+    e.style.transform=`translateY(${(1-fin)*40-(1-fout)*30}px)`;
+    e.querySelectorAll('.w').forEach(w=>{const d=parseFloat(w.dataset.d);const p=ob((lt-d)/0.4);w.style.opacity=clamp((lt-d)/0.2);w.style.transform=`translateY(${(1-p)*50}px) scale(${lerp(.85,1,p)})`});
+  });
+  // scene specifics
+  let lt=t-0;
+  if(t<3.6){const st=$('stamp');const p=ob((lt-1.3)/0.45);st.style.opacity=clamp((lt-1.3)/.15);st.style.transform=`translateX(-50%) rotate(-8deg) scale(${lerp(2.2,1,p)})`;
+    els[0].querySelector('.vis').firstElementChild.style.transform=`translateY(${Math.sin(lt*2)*6}px)`;}
+  lt=t-3.6;
+  if(t>=3.6&&t<8.6){const p=oc((lt-0.8)/2.2);$('big1').textContent='-'+Math.round(30*p)+'%';
+    els[1].querySelectorAll('.bar').forEach((b,i)=>{b.style.width=(920*lerp(1,.7,p))+'px'});}
+  lt=t-8.6;
+  if(t>=8.6&&t<13.6){const p=oc((lt-0.6)/2.4);const hum=Math.round(lerp(50,12,p));$('big2').textContent=hum+'%';
+    $('needle').setAttribute('transform',`rotate(${lerp(-18,-78,p)} 450 460)`);$('garc').setAttribute('stroke-dashoffset',String(1163*(1-hum/100*1.0)));}
+  lt=t-13.6;
+  if(t>=13.6&&t<18.6){const vis=els[3].querySelector('.vis');vis.querySelectorAll('.nb').forEach(b=>{const i=+b.dataset.i;let h=140+Math.abs(Math.sin(lt*7+i*.9))*250+Math.sin(lt*13+i)*40;if(i>13)h=110+Math.abs(Math.sin(lt*3+i))*90;h*=oc(lt/0.5);b.style.height=h+'px';b.style.top=(1180-h)+'px'});$('big3').textContent=Math.round(60+25*oc(lt/1.2));}
+  lt=t-18.6;
+  if(t>=18.6&&t<23.4){$('jl').style.height=(oc((lt-0.3)/1.6)*100)+'%';const p=ob((lt-1.8)/0.5);$('jtag').style.transform=`scale(${lerp(.5,1,p)})`;$('jtag').style.opacity=clamp((lt-1.8)/.2);$('jtag').style.transformOrigin='left center';}
+  lt=t-23.4;
+  if(t>=23.4){const p=ob((lt-0.5)/0.5),q=ob((lt-1.1)/0.5);$('card').style.opacity=clamp((lt-.5)/.2);$('card').style.transform=`scale(${lerp(.8,1,p)})`;$('pill').style.opacity=clamp((lt-1.1)/.2);$('pill').style.transform=`scale(${lerp(.6,1,q)})`;}
+}
+window.render=render;render(0);
+</script></body></html>
